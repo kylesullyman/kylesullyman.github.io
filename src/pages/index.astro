@@ -1,50 +1,35 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import GbcLoader from '../components/GbcLoader.astro';
-import HomeConsole from '../components/HomeConsole';
-import ProjectsContent from '../components/ProjectsContent.astro';
-import AboutContent from '../components/AboutContent.astro';
+import Nav from '../components/Nav.astro';
+import Paper from '../layouts/Paper.astro';
 ---
 
-<Layout title="Home" deferTitle>
-  <div class="home">
-    {/* The wrapper reserves the stage height so the loader has something to
-        fill while the client:only island is still downloading. */}
-    <div class="home-console">
-      <GbcLoader />
-      {/* WebGL + a canvas texture, so this island is client-only. */}
-      <HomeConsole client:only="react" />
+<Paper description="Kyle Sullivan is a computer science major and game dev minor at Chapman University.">
+  <div class="hero">
+    <canvas
+      id="machine"
+      role="img"
+      aria-label="A chunky desktop computer with a smiling ^w^ face on its screen, a full keyboard, a rainbow disc behind it and cables hanging from above."
+    ></canvas>
+    <div class="intro">
+      <Nav />
+      <h1>Kyle Sullivan</h1>
+      <p>
+        Computer science major and game dev minor at Chapman University.
+        <span class="hint hint-keys">Type something. The computer is listening.</span>
+        <span class="hint hint-touch">Tap the screen. It likes you back.</span>
+      </p>
     </div>
-
-    {/* Desktop only: menu links open these beside the console instead of
-        navigating away. Keyed by the href the menu emits, so a link with no
-        panel here still falls through to a normal page load. Inert until
-        opened so their links and video controls stay out of the tab order. */}
-    <section class="home-panel" data-home-panel="/projects" aria-labelledby="panel-projects" inert>
-      <header class="home-panel-header">
-        <h1 id="panel-projects">Projects</h1>
-        <button type="button" class="home-panel-close" data-home-panel-close aria-label="Close projects">&times;</button>
-      </header>
-      <ProjectsContent />
-    </section>
-    <section class="home-panel" data-home-panel="/about" aria-labelledby="panel-about" inert>
-      <header class="home-panel-header">
-        <h1 id="panel-about">About me</h1>
-        <button type="button" class="home-panel-close" data-home-panel-close aria-label="Close about me">&times;</button>
-      </header>
-      <AboutContent />
-    </section>
-
-    <!--<div class="home-copy">-->
-    <!--  <h1>Hi, I'm Kyle.</h1>-->
-    <!--  <p>-->
-    <!--    Welcome to my portfolio. Boot up the console above &mdash; the screen is-->
-    <!--    live and the buttons work.-->
-    <!--  </p>-->
-    <!--  <ul class="home-links">-->
-    <!--    <li><a href="/projects">Projects</a></li>-->
-    <!--    <li><a href="/about">About me</a></li>-->
-    <!--  </ul>-->
-    <!--</div>-->
   </div>
-</Layout>
+</Paper>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('#machine')!;
+  // Text paints first; the machine arrives when three.js does. Without
+  // WebGL the page simply keeps its paper background.
+  import('../components/machine/scene')
+    .then(({ mountMachine }) => mountMachine(canvas))
+    .catch((error) => {
+      canvas.hidden = true;
+      console.warn('Machine unavailable:', error);
+    });
+</script>

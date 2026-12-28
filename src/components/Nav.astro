@@ -1,0 +1,19 @@
+---
+/** Main links. Styled by where it sits: the top bar, or tilted on the home page. */
+const here = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+  ['Projects', '/projects/'],
+  ['About', '/about/'],
+  ['Contact', '#contact'],
+];
+---
+
+<nav aria-label="Main">
+  {
+    links.map(([label, href]) => (
+      <a href={href} aria-current={href.replace(/\/$/, '') === here ? 'page' : undefined}>
+        {label}
+      </a>
+    ))
+  }
+</nav>

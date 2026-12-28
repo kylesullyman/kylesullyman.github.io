@@ -18,7 +18,7 @@ import { chromium, devices } from 'playwright';
 import { PNG } from 'playwright-core/lib/utilsBundle';
 import { mkdirSync } from 'node:fs';
 
-const base = process.argv[2] ?? 'http://localhost:4321';
+const base = process.argv[2] ?? 'http://localhost:4321/v1';
 const tag = process.argv[3] ?? "cur";
 const out = 'tmp/gbc-shots/fit';
 mkdirSync(out, { recursive: true });

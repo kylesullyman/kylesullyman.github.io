@@ -1,7 +1,29 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import AboutContent from '../components/AboutContent.astro';
+import Paper from '../layouts/Paper.astro';
+
+const skills = [
+  ['Proficient in', 'C++, C#, Python, Java, C'],
+  ['Learning', 'TypeScript, HTML, CSS'],
+  ['Video editing', 'After Effects, Premiere'],
+  ['Design', 'Photoshop, Illustrator, Touchdesigner'],
+];
 ---
-<Layout title="About">
-  <AboutContent />
-</Layout>
+
+<Paper title="About" description="Kyle Sullivan is a computer science major and game dev minor at Chapman University.">
+  <section class="about">
+    <div>
+      <h1>Kyle Sullivan</h1>
+      <p class="sub">Computer science major and game dev minor at Chapman University.</p>
+    </div>
+    <dl>
+      {
+        skills.map(([label, value]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</Paper>

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const base = process.argv[2] ?? 'http://localhost:4321';
+const base = process.argv[2] ?? 'http://localhost:4321/v1';
 const out = 'tmp/gbc-shots/mobile';
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-gl=angle'] });

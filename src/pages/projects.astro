@@ -1,7 +1,30 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ProjectsContent from '../components/ProjectsContent.astro';
+import Paper from '../layouts/Paper.astro';
 ---
-<Layout title="Projects">
-  <ProjectsContent />
-</Layout>
+
+<Paper title="Projects" description="Games by Kyle Sullivan, starting with Sphere Smackdown: Brawl of the Balls.">
+  <section class="work">
+    <video
+      src="/video/sphere-smackdown.mp4"
+      width="720"
+      height="566"
+      controls
+      playsinline
+      muted
+      loop
+      preload="metadata"
+      aria-label="Gameplay from Sphere Smackdown"></video>
+    <div>
+      <h1>Sphere Smackdown</h1>
+      <p class="sub">Brawl of the Balls</p>
+      <p>
+        A game I built with a close friend, Emily Bosa, to learn the ins and outs of 2D
+        collisions and physics in the Unity engine.
+      </p>
+      <p>
+        It also meant real practice with Unity's version control: a hassle in the moment, but
+        worth learning.
+      </p>
+    </div>
+  </section>
+</Paper>

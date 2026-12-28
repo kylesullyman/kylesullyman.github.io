@@ -32,7 +32,7 @@ const THROTTLE = !process.argv.includes('--no-throttle');
 const CPU = 4;
 
 const LABEL = args[0] ?? 'unlabelled';
-const BASE = args[1] ?? 'http://localhost:4321';
+const BASE = args[1] ?? 'http://localhost:4321/v1';
 const RUNS = Number(args[2] ?? 5);
 const LOG = 'tmp/bench-load.json';
 

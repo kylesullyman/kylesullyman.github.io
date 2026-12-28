@@ -11,7 +11,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const BASE = process.argv[2] ?? 'http://localhost:4321';
+const BASE = process.argv[2] ?? 'http://localhost:4321/v1';
 const OUT = 'tmp/gbc-shots';
 mkdirSync(OUT, { recursive: true });
 

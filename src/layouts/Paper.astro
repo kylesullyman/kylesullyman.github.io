@@ -1,0 +1,354 @@
+---
+/** Shell shared by every page of the current site: bar, contact footer, styles. */
+// Dot-matrix face for display; body text is the computer's own Helvetica/Arial.
+import '@fontsource/bitcount-single/latin-400.css';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+  /** Page name; omitted on the home page. */
+  title?: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | Kyle Sullivan` : 'Kyle Sullivan'}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/machine/icon.svg" />
+    <meta name="theme-color" content="#c6c7c3" />
+  </head>
+  <body>
+    {/* The home page places its own links, inside the scene. */}
+    {
+      title && (
+        <header class="bar">
+          <a class="home-link" href="/" aria-label="Kyle Sullivan, home">Kyle<span> Sullivan</span></a>
+          <Nav />
+        </header>
+      )
+    }
+
+    <main>
+      <slot />
+    </main>
+
+    <footer id="contact">
+      <h2>Write to me</h2>
+      <a class="mail" href="mailto:kylsullivan@chapman.edu">kylsullivan@<wbr />chapman.edu</a>
+      <p>The last version of this site was a Game Boy. <a href="/v1/">It still turns on.</a></p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --paper: #c6c7c3;
+    --light: #f1f1ec;
+    --ink: #0c0c0d;
+    --blue: #1f1fff;
+    --gutter: max(clamp(16px, 3.2vw, 56px), env(safe-area-inset-left, 0px));
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  body {
+    margin: 0;
+    background: var(--paper) url('/machine/specks.png') 0 0 / 800px;
+    image-rendering: pixelated;
+    color: var(--ink);
+    font: 18px/1.45 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    overflow-x: clip;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--blue);
+    color: var(--light);
+  }
+  p {
+    margin: 0 0 1em;
+    max-width: 34em;
+  }
+  h1,
+  h2,
+  .home-link {
+    margin: 0;
+    font-family: 'Bitcount Single', 'Courier New', monospace;
+    font-weight: 400;
+    line-height: 0.82;
+    text-wrap: balance;
+  }
+  h1,
+  h2 {
+    font-size: clamp(46px, 6vw, 112px);
+  }
+
+  /* ---- Hero ---- */
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 380px;
+  }
+  #machine {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    z-index: 1;
+  }
+  .bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 var(--gutter);
+  }
+  .home-link {
+    padding: 10px 0;
+    margin-top: 12px;
+    font-size: 26px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav {
+    display: flex;
+    margin-left: auto;
+    gap: 16px;
+    margin-right: -10px;
+  }
+  nav a {
+    margin-top: 12px;
+    padding: 8px 10px;
+    /* A label, legible over the cables on the home page. */
+    background: var(--paper);
+  }
+  nav a[aria-current] {
+    text-decoration: none;
+  }
+  .intro {
+    /* No z-index here: the links go under the canvas, the words over it. */
+    position: absolute;
+    /* Lifted into the open space beside the computer. */
+    inset: auto var(--gutter) 15vh;
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    /* Clicks between the words belong to the machine. */
+    pointer-events: none;
+  }
+  .intro > * {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
+  }
+  .intro nav {
+    /* scene.ts lays these flat on the desk, under the canvas, by setting the
+       transform. The tilt here only shows if the scene never loads. */
+    position: absolute;
+    z-index: 0;
+    left: 5vw;
+    bottom: calc(100% + 60px);
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    font: 400 clamp(28px, 4.2vw, 84px) / 1 'Bitcount Single', 'Courier New', monospace;
+    transform: rotate(10deg);
+    transform-origin: 0 0;
+    animation: links-fallback 0.3s 3s both;
+  }
+  .intro nav.is-laid {
+    animation: none;
+  }
+  @keyframes links-fallback {
+    from {
+      opacity: 0;
+    }
+  }
+  .intro nav a {
+    margin: 0;
+    padding: 0.13em 0;
+    background: none;
+    text-decoration: none;
+  }
+  .intro nav a:hover {
+    color: var(--blue);
+  }
+  .hero h1 {
+    font-size: clamp(56px, 7.4vw, 150px);
+    width: min-content;
+  }
+  .intro p {
+    margin: 0;
+    max-width: 17em;
+    background: var(--paper);
+  }
+  .hint {
+    display: block;
+    margin-top: 0.6em;
+    color: var(--blue);
+  }
+  .hint-touch {
+    display: none;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .hint-keys {
+      display: none;
+    }
+    .hint-touch {
+      display: block;
+    }
+  }
+
+  /* ---- Projects: solid toner ---- */
+  .work {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(28px, 4vw, 72px);
+    align-items: end;
+    margin-top: 236px;
+    padding: 40px var(--gutter) clamp(72px, 9vw, 150px);
+    background: var(--ink);
+    color: var(--light);
+  }
+  .work::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 180px;
+    margin-bottom: -1px;
+    background: url('/machine/edge.png') 0 100% / 1024px 180px repeat-x;
+    pointer-events: none;
+  }
+  .work video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #000;
+  }
+  .work :focus-visible {
+    outline-color: var(--light);
+  }
+  .work p:last-child {
+    margin-bottom: 0;
+  }
+  .sub {
+    margin: 18px 0 28px;
+    font-size: clamp(22px, 2vw, 30px);
+  }
+
+  /* ---- About ---- */
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(28px, 5vw, 96px);
+    align-items: start;
+    padding: clamp(104px, 13vw, 220px) var(--gutter) clamp(56px, 10vw, 170px);
+  }
+  dl {
+    margin: 0;
+    font-size: clamp(18px, 1.7vw, 25px);
+    line-height: 1.3;
+    /* Keeps toner specks from reading as punctuation. */
+    background: var(--paper);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 2px solid var(--ink);
+  }
+  dd {
+    margin: 0;
+  }
+
+  /* ---- Contact ---- */
+  footer {
+    padding: clamp(56px, 8vw, 130px) var(--gutter) clamp(24px, 3vw, 44px);
+    background: var(--blue);
+    color: var(--light);
+  }
+  .mail {
+    display: inline-block;
+    margin: 20px 0 clamp(48px, 7vw, 120px);
+    font-size: clamp(30px, 5.4vw, 92px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-decoration-thickness: 2px;
+  }
+  footer p {
+    margin: 0;
+  }
+  footer :focus-visible {
+    outline-color: var(--light);
+  }
+  footer ::selection {
+    background: var(--light);
+    color: var(--blue);
+  }
+
+  /* Same breakpoint as `tall` in scene.ts: the links take their own row, and
+     the computer moves up to clear it. */
+  @media (max-aspect-ratio: 11/10) {
+    .hero {
+      min-height: 700px;
+    }
+    .intro {
+      bottom: clamp(18px, 3vw, 40px);
+    }
+    .intro nav {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      font-size: clamp(32px, 6vw, 52px);
+    }
+  }
+  @media (max-width: 760px) {
+    body {
+      font-size: 17px;
+    }
+    main h1,
+    h2 {
+      font-size: clamp(40px, 13.4vw, 84px);
+    }
+    .home-link span {
+      display: none;
+    }
+    .bar nav {
+      gap: 6px;
+    }
+    .work,
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      scroll-behavior: auto;
+    }
+  }
+</style>

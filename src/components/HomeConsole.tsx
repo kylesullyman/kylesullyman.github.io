@@ -65,7 +65,8 @@ export default function HomeConsole() {
         history.replaceState(null, '', `#${detail.href.slice(1)}`);
         return;
       }
-      window.location.href = detail.href;
+      // This console site is archived under /v1; its menu hrefs are relative to it.
+      window.location.href = `/v1${detail.href}`;
     },
     [],
   );

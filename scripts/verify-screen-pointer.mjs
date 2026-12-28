@@ -14,7 +14,7 @@ try {
     window.__screenEvents = [];
     window.addEventListener('gbc:action', (event) => window.__screenEvents.push(event.detail));
   });
-  await page.goto(process.argv[2] ?? 'http://127.0.0.1:4321');
+  await page.goto(process.argv[2] ?? 'http://127.0.0.1:4321/v1');
   await page.waitForFunction(() => window.__screenEvents.some((event) => event.type === 'boot-complete'), null, { timeout: 30000 });
   // Locate the live LCD from its 160x144 texture, then project a menu row
   // through the real model and camera; hardcoded viewport pixels drift on resize.
