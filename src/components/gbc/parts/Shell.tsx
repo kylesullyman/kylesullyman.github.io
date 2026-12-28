@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
+import type { ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 
 import {
@@ -34,6 +35,7 @@ import {
   shellGeometry,
 } from '../geometry';
 import { drawText } from '../font';
+import type { useScreen } from '../screen/useScreen';
 
 /** Real CGB-001 corners: gently rounded top, much rounder bottom. */
 const RADII = {
@@ -189,7 +191,25 @@ export function Internals() {
  * The LCD assembly, seated in the shell's screen cutout: dark bezel plate,
  * the live texture, and a glass pane with a faint sheen.
  */
-export function ScreenAssembly({ texture }: { texture: THREE.Texture }) {
+export function ScreenAssembly({
+  screen,
+  onHoverChange,
+  dragging,
+}: {
+  screen: ReturnType<typeof useScreen>;
+  onHoverChange: (hovered: boolean) => void;
+  dragging: boolean;
+}) {
+  // The sheen is in front of the LCD, so it receives the raycast. Convert its
+  // intersection into LCD pixels in local space; UVs cover the larger glass.
+  const screenPoint = (event: ThreeEvent<PointerEvent | MouseEvent>) => {
+    const local = event.object.worldToLocal(event.point.clone());
+    return {
+      x: (local.x / SCREEN.width + 0.5) * SCREEN.pixelsX,
+      y: (0.5 - local.y / SCREEN.height) * SCREEN.pixelsY,
+    };
+  };
+
   // The bezel plate fills the cutout and sits just below the shell surface.
   const plateZ = BODY.front - 0.55;
 
@@ -223,11 +243,24 @@ export function ScreenAssembly({ texture }: { texture: THREE.Texture }) {
       {/* Live LCD. Unlit + toneMapped off so pixels keep their exact colour. */}
       <mesh position={[SCREEN.x, SCREEN.y, plateZ + 0.28]}>
         <planeGeometry args={[SCREEN.width, SCREEN.height]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
+        <meshBasicMaterial map={screen.texture} toneMapped={false} />
       </mesh>
 
       {/* Glass sheen over the screen. */}
-      <mesh position={[SCREEN.x, SCREEN.y, plateZ + 0.33]}>
+      <mesh
+        position={[SCREEN.x, SCREEN.y, plateZ + 0.33]}
+        onPointerMove={(event) => {
+          const { x, y } = screenPoint(event);
+          onHoverChange(screen.pointerMove(x, y));
+        }}
+        onPointerOut={() => onHoverChange(false)}
+        onClick={(event) => {
+          if (dragging || event.delta > 5) return;
+          const { x, y } = screenPoint(event);
+          screen.pointerSelect(x, y);
+          onHoverChange(false);
+        }}
+      >
         <planeGeometry args={[SCREEN.width + 0.9, SCREEN.height + 0.9]} />
         <meshPhysicalMaterial
           color="#ffffff"

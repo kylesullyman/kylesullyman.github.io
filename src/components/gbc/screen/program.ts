@@ -49,6 +49,10 @@ export interface ScreenProgram {
   /** Called when the program becomes active. */
   enter?(context: Omit<FrameContext, 'time' | 'delta' | 'frame'>): void;
   draw(context: FrameContext): void;
+  /** Return true when a screen pixel is over an interactive option. */
+  pointerMove?(x: number, y: number, emit: GbcInput['emit']): boolean;
+  /** Activate an option at a screen pixel, if there is one. */
+  pointerSelect?(x: number, y: number, emit: GbcInput['emit']): void;
 }
 
 /** Fill the whole screen. */

@@ -33,6 +33,16 @@ const ITEMS: MenuItem[] = [
   { label: 'CONTROLS', hint: 'HOW TO PLAY' },
 ];
 
+const ROW_Y = 38;
+const ROW_STEP = 20;
+const ROW_TOP = ROW_Y - 4;
+const ROW_HEIGHT = 17;
+
+function itemAt(x: number, y: number) {
+  if (x < 8 || x >= SCREEN_WIDTH - 8) return -1;
+  return ITEMS.findIndex((_, i) => y >= ROW_TOP + i * ROW_STEP && y < ROW_TOP + i * ROW_STEP + ROW_HEIGHT);
+}
+
 /** Scrolling starfield behind the menu. */
 const STARS = Array.from({ length: 28 }, (_, i) => ({
   x: (i * 61) % SCREEN_WIDTH,
@@ -120,7 +130,7 @@ function drawMenu({ ctx, time, input }: FrameContext) {
   // });
 
   ITEMS.forEach((item, i) => {
-    const y = 38 + i * 20;
+    const y = ROW_Y + i * ROW_STEP;
     const active = i === cursor;
     if (active) {
       // Breathing highlight bar.
@@ -151,8 +161,37 @@ function drawMenu({ ctx, time, input }: FrameContext) {
   );
 }
 
+function selectItem(emit: FrameContext['emit']) {
+  const item = ITEMS[cursor];
+  if (item.href) {
+    emit('navigate', { href: item.href, label: item.label });
+  } else {
+    showControls = true;
+    emit('screen', { screen: 'controls' });
+  }
+}
+
 export const menuProgram: ScreenProgram = {
   id: 'menu',
+
+  pointerMove(x, y, emit) {
+    if (showControls) return false;
+    const index = itemAt(x, y);
+    if (index < 0) return false;
+    if (cursor !== index) {
+      cursor = index;
+      emit('cursor', { index, label: ITEMS[index].label });
+    }
+    return true;
+  },
+
+  pointerSelect(x, y, emit) {
+    if (showControls) return;
+    const index = itemAt(x, y);
+    if (index < 0) return;
+    cursor = index;
+    selectItem(emit);
+  },
 
   enter() {
     cursor = 0;
@@ -178,15 +217,7 @@ export const menuProgram: ScreenProgram = {
     if (input.wasPressed('up')) cursor = (cursor - 1 + ITEMS.length) % ITEMS.length;
     if (cursor !== prev) emit('cursor', { index: cursor, label: ITEMS[cursor].label });
 
-    if (input.wasPressed('a') || input.wasPressed('start')) {
-      const item = ITEMS[cursor];
-      if (item.href) {
-        emit('navigate', { href: item.href, label: item.label });
-      } else {
-        showControls = true;
-        emit('screen', { screen: 'controls' });
-      }
-    }
+    if (input.wasPressed('a') || input.wasPressed('start')) selectItem(emit);
 
     if (input.wasPressed('select')) emit('select', { label: ITEMS[cursor].label });
 

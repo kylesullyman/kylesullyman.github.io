@@ -3,10 +3,11 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import type * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
 
 import { BODY, FACE_BUTTONS, PALETTE, PILL_BUTTONS } from './spec';
 import type { GbcInput } from './input';
+import type { useScreen } from './screen/useScreen';
 import { Internals, Labels, ScreenAssembly, Shell } from './parts/Shell';
 import { Dpad } from './parts/Dpad';
 import {
@@ -21,30 +22,33 @@ import {
 
 export interface ConsoleProps {
   input: GbcInput;
-  texture: THREE.Texture;
+  screen: ReturnType<typeof useScreen>;
   /** Powers the LED and sets the switch position. */
   on?: boolean;
   /** A drag is in progress; shows a grabbing cursor over the whole model. */
   dragging?: boolean;
 }
 
-export function Console({ input, texture, on = true, dragging = false }: ConsoleProps) {
+export function Console({ input, screen, on = true, dragging = false }: ConsoleProps) {
+  const gl = useThree((state) => state.gl);
   const [hoverCount, setHoverCount] = useState(0);
+  const [screenHover, setScreenHover] = useState(false);
 
   // Each control reports hover; any > 0 means show the pointer cursor.
   const onHoverChange = useCallback((hovered: boolean) => {
     setHoverCount((count) => Math.max(0, count + (hovered ? 1 : -1)));
   }, []);
 
-  // Cursor is a DOM side effect, so it belongs in an effect rather than in
-  // render. Dragging wins over hover, and the cursor is always restored.
-  const hovering = hoverCount > 0;
+  // The canvas has its own `cursor: grab`, so styling body cannot change the
+  // cursor over the LCD. Use the arrow on menu rows, retain the hand on the
+  // physical controls, and restore the canvas's grab cursor elsewhere.
   useEffect(() => {
-    document.body.style.cursor = dragging ? 'grabbing' : hovering ? 'pointer' : '';
+    const canvas = gl.domElement;
+    canvas.style.cursor = dragging ? 'grabbing' : screenHover ? 'default' : hoverCount > 0 ? 'pointer' : '';
     return () => {
-      document.body.style.cursor = '';
+      canvas.style.cursor = '';
     };
-  }, [hovering, dragging]);
+  }, [gl, screenHover, hoverCount, dragging]);
 
   // Controls seat inside their cutouts, with the caps just proud of the face.
   const faceZ = BODY.front - 0.35;
@@ -53,7 +57,7 @@ export function Console({ input, texture, on = true, dragging = false }: Console
     <group>
       <Shell />
       <Internals />
-      <ScreenAssembly texture={texture} />
+      <ScreenAssembly screen={screen} onHoverChange={setScreenHover} dragging={dragging} />
       <Labels />
 
       {/* Seated so the cross sits ~0.5mm proud of the shell face, like the

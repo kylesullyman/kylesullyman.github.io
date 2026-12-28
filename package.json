@@ -11,7 +11,8 @@
     "verify:gbc:reduced": "node scripts/verify-gbc-reduced.mjs",
     "verify:loader": "node scripts/verify-loader.mjs",
     "bench:load": "node scripts/bench-load.mjs",
-    "verify:fit": "node scripts/verify-fit.mjs"
+    "verify:fit": "node scripts/verify-fit.mjs",
+    "verify:screen-pointer": "node scripts/verify-screen-pointer.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.1",

@@ -78,7 +78,7 @@ function Scene({
   }, [input]);
 
   // Screen stays dark until the console has landed.
-  const texture = useScreen({ input, paused: !introDone });
+  const screen = useScreen({ input, paused: !introDone });
 
   // Keyboard -> input bus.
   useEffect(() => {
@@ -138,7 +138,7 @@ function Scene({
           gestureElement={spinHandle}
           lean={lean}
         >
-          <Console input={input} texture={texture} on={introDone} dragging={dragging} />
+          <Console input={input} screen={screen} on={introDone} dragging={dragging} />
         </DragRotate>
       </IntroSpin>
       <FitCamera target={spinGroup} steady={spinHandle !== null} dragging={dragging} />

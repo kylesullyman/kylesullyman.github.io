@@ -106,5 +106,15 @@ export function useScreen({ input, initial = 'boot', paused = false }: UseScreen
     }
   });
 
-  return texture;
+  return {
+    texture,
+    pointerMove(x: number, y: number) {
+      const program = PROGRAMS.find((p) => p.id === state.current.id);
+      return program?.pointerMove?.(x, y, input.emit) ?? false;
+    },
+    pointerSelect(x: number, y: number) {
+      const program = PROGRAMS.find((p) => p.id === state.current.id);
+      program?.pointerSelect?.(x, y, input.emit);
+    },
+  };
 }
