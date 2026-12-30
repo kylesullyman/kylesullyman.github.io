@@ -380,6 +380,65 @@ function seeded(seed: number) {
   };
 }
 
+/** Which of the `LOOSE` cables is live, and shorts out now and then. */
+const LIVE = 3;
+
+/** Short bursts of sparks that fall away from a point. */
+function buildSparks() {
+  const group = new THREE.Group();
+  // No depth, so the toner pass doesn't outline them: they are too small to
+  // survive it. Transparent only to be drawn after everything solid.
+  const materials = [0xffd000, 0xff6a00, 0xff2a00].map(
+    (color) => new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.NoBlending, depthWrite: false }),
+  );
+  const shape = new THREE.PlaneGeometry(1, 1);
+  const down = new THREE.Vector3(0, -1, 0);
+  const heading = new THREE.Vector3();
+  const sparks = Array.from({ length: 48 }, (_, i) => {
+    const mesh = new THREE.Mesh(shape, materials[i % materials.length]);
+    mesh.visible = false;
+    group.add(mesh);
+    return { mesh, velocity: new THREE.Vector3(), age: 0, life: 0 };
+  });
+  let next = 0;
+
+  function burst(from: THREE.Vector3, count: number) {
+    for (let i = 0; i < count; i++) {
+      const spark = sparks[next++ % sparks.length];
+      const angle = (Math.random() - 0.5) * 2.6;
+      const speed = 1.2 + Math.random() * 2.6;
+      spark.velocity.set(Math.sin(angle) * speed, -Math.cos(angle) * speed * 0.6 + 0.8, 0);
+      spark.mesh.position.copy(from);
+      spark.age = 0;
+      spark.life = 0.3 + Math.random() * 0.5;
+      spark.mesh.visible = true;
+    }
+  }
+
+  function update(dt: number) {
+    for (const spark of sparks) {
+      if (!spark.mesh.visible) continue;
+      spark.age += dt;
+      if (spark.age >= spark.life) {
+        spark.mesh.visible = false;
+        continue;
+      }
+      spark.velocity.y -= 7 * dt;
+      spark.mesh.position.addScaledVector(spark.velocity, dt);
+      // Streaks along the way they travel, shrinking as they burn out.
+      const left = 1 - spark.age / spark.life;
+      spark.mesh.quaternion.setFromUnitVectors(down, heading.copy(spark.velocity).normalize());
+      spark.mesh.scale.set(0.035 + 0.035 * left, 0.06 + spark.velocity.length() * 0.05 * left, 1);
+    }
+  }
+
+  function clear() {
+    for (const { mesh } of sparks) mesh.visible = false;
+  }
+
+  return { group, burst, update, clear };
+}
+
 /** The computer is turned to show its right side. */
 const REST = -0.44;
 
@@ -411,7 +470,8 @@ export function mountMachine(canvas: HTMLCanvasElement) {
   machine.add(monitor.group, keyboard.group, mat, buildDesk(), wires);
   const halo = buildHalo();
   const loose = new THREE.Group();
-  scene.add(machine, halo, loose);
+  const sparks = buildSparks();
+  scene.add(machine, halo, loose, sparks.group);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.3));
   const sun = new THREE.DirectionalLight(0xffffff, 2.6);
@@ -446,6 +506,8 @@ export function mountMachine(canvas: HTMLCanvasElement) {
   let visible = true;
   let frame = 0;
   let awakeUntil = 0;
+  // The live cable: where it sparks from, when it next does, and its recoil.
+  const live = { end: new THREE.Object3D(), next: 2.5, again: 0, kick: 0 };
 
   const cableMaterial = grey(0.02);
   const sheaths = [0.02, 0.06, 0.12, 0.3].map(rubber);
@@ -574,7 +636,8 @@ export function mountMachine(canvas: HTMLCanvasElement) {
     }
 
     const hang = Math.min(topV / (tall ? 0.62 : 0.5), (wordsV - 0.08) / 0.45);
-    for (const { r, path } of LOOSE) {
+    sparks.clear();
+    LOOSE.forEach(({ r, path }, i) => {
       const points = path.map(([u, v]) => under(u, v * hang, distance));
       const pivot = new THREE.Group();
       pivot.position.copy(points[0]);
@@ -585,8 +648,13 @@ export function mountMachine(canvas: HTMLCanvasElement) {
       plug.position.copy(tip);
       plug.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), tip.clone().sub(local[local.length - 2]).normalize());
       pivot.add(plug);
+      if (i === LIVE) {
+        live.end = new THREE.Object3D();
+        live.end.position.y = -0.15;
+        plug.add(live.end);
+      }
       loose.add(pivot);
-    }
+    });
     laidAt = NaN;
     request();
   }
@@ -638,6 +706,21 @@ export function mountMachine(canvas: HTMLCanvasElement) {
   }
   let laidAt = NaN;
 
+  const origin = new THREE.Vector3();
+  function spark(t: number, dt: number) {
+    if (t >= live.next) {
+      // Mostly in stuttering runs of two or three, then a quiet spell.
+      if (live.again <= 0) live.again = 1 + Math.floor(Math.random() * 3);
+      live.again--;
+      live.next = t + (live.again > 0 ? 0.08 + Math.random() * 0.16 : 2 + Math.random() * 3.5);
+      live.kick = (Math.random() < 0.5 ? -1 : 1) * 0.03;
+      sparks.burst(live.end.getWorldPosition(origin), 8 + Math.floor(Math.random() * 7));
+    }
+    live.kick *= Math.exp(-dt * 7);
+    loose.children[LIVE].rotation.z += live.kick * Math.cos(t * 38);
+    sparks.update(dt);
+  }
+
   function render() {
     frame = 0;
     const stamp = performance.now();
@@ -656,6 +739,8 @@ export function mountMachine(canvas: HTMLCanvasElement) {
     }
     halo.material.uniforms.turn.value = motion * 0.6;
     loose.children.forEach((pivot, i) => (pivot.rotation.z = Math.sin(motion * 0.7 + i * 1.7) * 0.02));
+    if (moving) spark(t, dt);
+    else sparks.clear();
 
     let settling = false;
     for (const key of keyboard.keys.values()) {
